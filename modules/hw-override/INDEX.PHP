@@ -206,7 +206,24 @@ $has_delinquent_end_t2 = 0;
             </div>
             <div class="card">
                 <div class="card-header">
-                    <h3 class="card-title text-center">HARDWARE OVERRIDE</h3>
+                    <div>
+                        <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#pa-whats-new">
+                            What's New <i class="fa-solid fa-bullhorn"></i>
+                        </button>
+                        <div id="pa-whats-new" class="collapse mt-2">
+                            <div class="alert alert-info small mb-0">
+                                <ul class="mb-0">
+                                    <li><strong>2026-10-28</strong> &mdash; <strong>Type 3 - Plan Non-Boards</strong>: Updated the HW Type filter dropdown to include all available HW Types (both Plannable & Non-Plannable)</li>
+                                    <li><strong>2026-09-28</strong> &mdash; <strong>Type 2 - Capacity Override</strong>: Redesigned the HW Capacity Override modal interface with entries now grouped by <strong>HW Type</strong> and also allowed multiple entries with the same HW Name as long as dates are not overlapping. 
+                                    Added a preview of existing override records to help users avoid duplicate record validation error.</li>
+                                    <li><strong>2026-09-28</strong> &mdash; <strong>Type 1 - HW Mapping</strong>: Redesigned the HW Mapping modal interface with entries now grouped by <strong>HW Name & Type</strong>. 
+                                    Added a preview of existing override records to help users avoid duplicate record validation error.</li>
+                                    <li><strong>2026-09-27</strong> &mdash; <strong>Type 1 - HW Mapping</strong>: Added a <strong>SITE_NUM</strong> column to all tables and HW Mapping modal, along with additional validation to ensure accurate entries.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <h5 class="card-title text-center">HARDWARE OVERRIDE</h5>
                 </div>
                 <div class="card-body p-0">
                     <div class="row">

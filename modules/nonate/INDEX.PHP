@@ -178,10 +178,13 @@ $has_delinquent_end_t3 = 0;
                                     <li><strong>2026-11-13</strong> &mdash; <strong>Type 3 - Capacity Override</strong>: Redesigned the HW Capacity Override modal interface with overrides now grouped by <strong>HW Type</strong>. 
                                     Added a preview of existing override records to help users avoid duplicate record validation error.</li>
                                 </ul>
+                                <ul class="mb-0">
+                                    <li><strong>2026-10-19</strong> &mdash; <strong>Type 3 - Capacity Override</strong>: Added a <strong>Deliquency checker (FYWW)</strong> and an Automatic update feature for <strong>HMS Plannable Count</strong> to improve monitoring.</li>
+                                </ul>
                             </div>
                         </div>
                     </div>
-                    <h3 class="card-title text-center">NONATE</h3>
+                    <h5 class="card-title text-center">NONATE</h5>
                 </div>
                 <div class="card-body p-0">
                     <div class="row">
