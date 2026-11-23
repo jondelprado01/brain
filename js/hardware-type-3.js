@@ -333,7 +333,9 @@ function updateHMSCount(table_elem){
         var row = this.data();
         var node = this.node();
         payload.push(row[4]);
-        temp_arr.push([row[1], row[2], row[3], row[4], row[5], node]);
+        //2026-11-20 RM [AI-generated] saved hw type from the cell's data-hw-type (a flagged cell also holds an "HMS: <type>" badge). was row[3]
+        let hw_type_t3 = $(node).find('td').eq(3).attr('data-hw-type');
+        temp_arr.push([row[1], row[2], (hw_type_t3 !== undefined) ? hw_type_t3 : row[3], row[4], row[5], node]);
     });
 
     if (payload.length == 0) {

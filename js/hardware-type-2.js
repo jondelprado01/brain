@@ -70,11 +70,16 @@ $(document).ready(function(){
                 targets: 5,
                 render: function(data, type, row, meta) {
                     if (type === 'sort') {
+                        //2026-11-20 RM [AI-generated] rows whose saved HW_TYPE differs from HMS (data-hw-mismatch on the HW_TYPE cell) sort first, then as before.
+                        //sort key is text ("0|" flagged, "1|" others): this column is compared as text, so a numeric offset did not sort first
+                        let mismatch_first = ($(meta.settings.aoData[meta.row].nTr).find('td').eq(9).attr('data-hw-mismatch') == "1") ? "0|" : "1|";
                         if (parseInt(JSON.parse(has_delinquent_t2)) > 0) {
-                            return parseFloat("20"+data.replace("_W", ""));
-                            
+                            //2026-11-20 RM [AI-generated] was: return parseFloat("20"+data.replace("_W", "")); (6-digit YYYYWW, so text order = number order)
+                            return mismatch_first + "20" + data.replace("_W", "");
+
                         }
-                        return -meta.row[1];
+                        //2026-11-20 RM [AI-generated] was: return -meta.row[1]; (meta.row is a number, so that was NaN for every row = page order). same order, plus mismatch first
+                        return mismatch_first;
                     }
                     return data;
                 }
@@ -1943,7 +1948,9 @@ function updateHMSCountType2(table_elem){
         var row = this.data();
         var node = this.node();
         payload.push(row[2]);
-        temp_arr.push([row[2], row[3], row[4], row[9], node, row[8]]);
+        //2026-11-20 RM [AI-generated] saved hw type from the cell's data-hw-type (a flagged cell also holds an "HMS: <type>" badge). was row[9]
+        let hw_type_t2 = $(node).find('td').eq(9).attr('data-hw-type');
+        temp_arr.push([row[2], row[3], row[4], (hw_type_t2 !== undefined) ? hw_type_t2 : row[9], node, row[8]]);
     });
     if (payload.length == 0) {return;}
     $.ajax({

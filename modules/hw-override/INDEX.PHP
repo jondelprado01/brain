@@ -31,6 +31,20 @@ $existing_nonboard_all = API_REQUEST('hw-override-tool', json_encode(["tab" => "
 $existing_mapping = ($response['TYPE_1'] == NULL) ? [] : $response['TYPE_1'];
 $existing_capacity = ($response['TYPE_2'] == NULL) ? [] : $response['TYPE_2'];
 $existing_nonboard = ($response['TYPE_3'] == NULL) ? [] : $response['TYPE_3'];
+//2026-11-20 RM [AI-generated] type 2 / type 3 rows saved with a hw type that HMS no longer gives the hardware (HW_TYPE_MISMATCH from
+//MODULE_HW_OVERRIDE). the API already lists them first; counted here for the note above each table
+$mismatch_t2 = 0;
+foreach ($existing_capacity as $row_t2) {
+    if (isset($row_t2['HW_TYPE_MISMATCH']) && $row_t2['HW_TYPE_MISMATCH'] == 1) {
+        $mismatch_t2++;
+    }
+}
+$mismatch_t3 = 0;
+foreach ($existing_nonboard as $row_t3) {
+    if (isset($row_t3['HW_TYPE_MISMATCH']) && $row_t3['HW_TYPE_MISMATCH'] == 1) {
+        $mismatch_t3++;
+    }
+}
 $weeks = $response['WEEKS'];
 $has_delinquent_t1 = 0;
 $has_delinquent_t2 = 0;
@@ -213,12 +227,10 @@ $has_delinquent_end_t2 = 0;
                         <div id="pa-whats-new" class="collapse mt-2">
                             <div class="alert alert-info small mb-0">
                                 <ul class="mb-0">
+                                    <li><strong>2026-11-23</strong> &mdash; <strong>Type 2 & 3</strong>: Outdated HW Type Checker for all existing overrides/records.</li>
                                     <li><strong>2026-10-28</strong> &mdash; <strong>Type 3 - Plan Non-Boards</strong>: Updated the HW Type filter dropdown to include all available HW Types (both Plannable & Non-Plannable)</li>
                                     <li><strong>2026-09-28</strong> &mdash; <strong>Type 2 - Capacity Override</strong>: Redesigned the HW Capacity Override modal interface with entries now grouped by <strong>HW Type</strong> and also allowed multiple entries with the same HW Name as long as dates are not overlapping. 
                                     Added a preview of existing override records to help users avoid duplicate record validation error.</li>
-                                    <li><strong>2026-09-28</strong> &mdash; <strong>Type 1 - HW Mapping</strong>: Redesigned the HW Mapping modal interface with entries now grouped by <strong>HW Name & Type</strong>. 
-                                    Added a preview of existing override records to help users avoid duplicate record validation error.</li>
-                                    <li><strong>2026-09-27</strong> &mdash; <strong>Type 1 - HW Mapping</strong>: Added a <strong>SITE_NUM</strong> column to all tables and HW Mapping modal, along with additional validation to ensure accurate entries.</li>
                                 </ul>
                             </div>
                         </div>
@@ -601,6 +613,13 @@ $has_delinquent_end_t2 = 0;
                                                             <button type="button" class="btn btn-danger btn-sm btn-delete-type2-all">Delete All Overrides</button>
                                                         </div>
                                                     </div>
+                                                    <?php //2026-11-20 RM [AI-generated] note when some overrides carry a stale hw type
+                                                    if ($mismatch_t2 > 0) { ?>
+                                                        <div class="alert alert-warning py-2 my-2 small">
+                                                            <i class="fa-solid fa-triangle-exclamation"></i>
+                                                            <?php echo $mismatch_t2; ?> override(s) below were saved with a HW_TYPE that HMS no longer gives that hardware. They are listed first and highlighted; BRAIN plans them with the HMS type. Please review them.
+                                                        </div>
+                                                    <?php } ?>
                                                     <table class="table table-hw-type2 table-bordered table-hover h-100">
                                                         <thead>
                                                             <tr>
@@ -711,8 +730,10 @@ $has_delinquent_end_t2 = 0;
                                                                     if ($delinquent_code_end != "") {
                                                                         $has_delinquent_end_t2++;
                                                                     }
+                                                                    //2026-11-20 RM [AI-generated] highlight a row whose saved hw type differs from HMS
+                                                                    $mismatch_row = (isset($capacity['HW_TYPE_MISMATCH']) && $capacity['HW_TYPE_MISMATCH'] == 1);
                                                                 ?>
-                                                                    <tr>
+                                                                    <tr class="<?php echo $mismatch_row ? 'table-warning' : ''; ?>">
                                                                         <td>
                                                                         <?php
                                                                             if ($deletable) {
@@ -753,7 +774,9 @@ $has_delinquent_end_t2 = 0;
 
                                                                             
                                                                         </td>
-                                                                        <td><?php echo $capacity['HW_TYPE']?></td>
+                                                                        <?php //2026-11-20 RM [AI-generated] one line on purpose: unflagged cells stay exactly the saved type (updateHMSCountType2 reads it);
+                                                                        //data-hw-type = saved type for flagged rows, which also show the type BRAIN plans with ?>
+                                                                        <td data-hw-type="<?php echo htmlspecialchars($capacity['HW_TYPE']); ?>"<?php echo $mismatch_row ? ' data-hw-mismatch="1"' : ''; ?>><?php echo $capacity['HW_TYPE']?><?php if ($mismatch_row) { ?><br><span class="badge text-bg-warning" title="saved type differs from HMS; BRAIN plans this hardware as the HMS type">HMS: <?php echo htmlspecialchars($capacity['HMS_HW_TYPE']); ?></span><?php } ?></td>
                                                                         <td><small><?php echo $capacity['CREATED_BY']; ?></small></td>
                                                                         <td>
                                                                             <div class="btn-group">
@@ -906,6 +929,13 @@ $has_delinquent_end_t2 = 0;
                                                         <button type="button" class="btn btn-danger btn-delete-type3-all">Delete All Non-Boards</button>
                                                     </div>
                                                 </div>
+                                                <?php //2026-11-20 RM [AI-generated] note when some non-board overrides carry a stale hw type
+                                                if ($mismatch_t3 > 0) { ?>
+                                                    <div class="alert alert-warning py-2 my-2 small">
+                                                        <i class="fa-solid fa-triangle-exclamation"></i>
+                                                        <?php echo $mismatch_t3; ?> non-board(s) below were saved with a HW TYPE that HMS no longer gives that hardware. They are listed first and highlighted; BRAIN plans them with the HMS type. Please review them.
+                                                    </div>
+                                                <?php } ?>
                                                 <table class="table table-test-type3 table-bordered table-hover  h-100">
                                                     <thead>
                                                         <tr>
@@ -926,8 +956,10 @@ $has_delinquent_end_t2 = 0;
                                                     <tbody>
                                                         <?php
                                                             foreach ($existing_nonboard as $key => $nonboard) {
+                                                                //2026-11-20 RM [AI-generated] highlight a row whose saved hw type differs from HMS
+                                                                $mismatch_row = (isset($nonboard['HW_TYPE_MISMATCH']) && $nonboard['HW_TYPE_MISMATCH'] == 1);
                                                             ?>
-                                                                <tr>
+                                                                <tr class="<?php echo $mismatch_row ? 'table-warning' : ''; ?>">
                                                                     <td>
                                                                         <div class="d-flex justify-content-center">
                                                                             <input class="type3-check" type="checkbox" value='<?php echo json_encode($nonboard);?>'>
@@ -935,7 +967,9 @@ $has_delinquent_end_t2 = 0;
                                                                     </td>
                                                                     <td><?php echo $nonboard['SITE_NUM']; ?></td>
                                                                     <td><?php echo $nonboard['RES_AREA']; ?></td>
-                                                                    <td><?php echo $nonboard['HW_TYPE_HMS']; ?></td>
+                                                                    <?php //2026-11-20 RM [AI-generated] one line on purpose: unflagged cells stay exactly the saved type (updateHMSCount reads it);
+                                                                    //data-hw-type = saved type for flagged rows, which also show the type BRAIN plans with ?>
+                                                                    <td data-hw-type="<?php echo htmlspecialchars($nonboard['HW_TYPE_HMS']); ?>"><?php echo $nonboard['HW_TYPE_HMS']; ?><?php if ($mismatch_row) { ?><br><span class="badge text-bg-warning" title="saved type differs from HMS; BRAIN plans this hardware as the HMS type">HMS: <?php echo htmlspecialchars($nonboard['HMS_HW_TYPE']); ?></span><?php } ?></td>
                                                                     <td><?php echo $nonboard['HW_NAME']; ?></td>
                                                                     <td><?php echo $nonboard['CAPACITY']; ?></td>
                                                                     <td><?php echo $nonboard['CREATED_BY']; ?></td>
