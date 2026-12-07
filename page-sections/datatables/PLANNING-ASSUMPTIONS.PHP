@@ -316,10 +316,14 @@
                                                                         $hardware_set = json_encode($hardware_data);
                                                                         $part_id = $ded_data['MFG_PART_NUM'].'|'.$ded_data['SITE_NUM'].'|'.$ded_data['STEP_NM'].'|'.$ded_data['HASH'].'|'.$ded_data['SAP_RTE_ID'].'|COMPLETED';
                                                                         $part_flag = preg_replace('/[^A-Za-z0-9\-]/', '_', $ded_data['SITE_NUM'].'_'.$ded_data['STEP_NM'].'_'.$ded_data['SAP_RTE_ID']);
-        
+
+                                                                        $flag_status = "";
+                                                                        $flag_type = "";
                                                                         if(count($unplannable_data) > 0){
                                                                             foreach ($unplannable_data as $key => $ud) {
                                                                                 if ($ud['ATOM_MASTER_ID'] == $ded_data['ATOM_MASTER_ID']) {
+                                                                                    $flag_status = "checked";
+                                                                                    $flag_type = "unplannable";
                                                                                     $ded_data['DB_ID'] = $ud['ID'];
                                                                                 }
                                                                             }
