@@ -4487,6 +4487,19 @@ function renderDedications(result, table_row, table_dedication, setup_type){
         if (existing_ded.length > 0) {
             $.each(existing_ded, function(index, item){
                 let group_data = item['SAP_RTE_ID']+'|'+item['SITE_NUM']+'|'+item['STEP_NM'];
+                // 2026-12-04 RM [AI-generated] admin flags from TOP_SECTION DEDICATION_LIVE_OVERLAY, same wording as the main-display row badges.
+                // item['TYPE'] is already the effective type (a conflicting PRIMARY comes back as ALTERNATE), so dedication-type below stays correct for removal.
+                let ded_flags = '';
+                if (item['LIVE_STATUS'] == 'STALE') {
+                    ded_flags += ' <span class="badge text-bg-danger" title="This ENG tester/handler is no longer in the planning data. Showing the rates saved with the dedication. Needs an administrator.">Stale &ndash; admin</span>';
+                }
+                if (item['PRIMARY_CONFLICT'] == 1) {
+                    ded_flags += ' <span class="badge text-bg-warning" title="Saved as a PRIMARY dedication, but a newer primary was saved for this step. Shown as alternate. Needs an administrator.">Conflicting primary &ndash; admin</span>';
+                }
+                // 2026-12-04 RM [AI-generated] exclusive alternate (TOP_SECTION EXCLUSIVE_ALT)
+                if (item['EXCLUSIVE_ALT'] == 1) {
+                    ded_flags += ' <span class="badge text-bg-warning" title="Marked exclusive, but it is an alternate (exclusive needs primary). Exclusive is ignored in timephasing instances. Needs an administrator.">Exclusive alternate &ndash; admin</span>';
+                }
                 let row_node = table_dedication.row.add([
                     item['SITE_NUM'],
                     item['SAP_RTE_ID'],
@@ -4496,7 +4509,8 @@ function renderDedications(result, table_row, table_dedication, setup_type){
                     item['TESTER'],
                     item['HANDLER'],
                     (item['EXCLUSIVE'] == 1) ? 'YES' : 'NO',
-                    item['TYPE'],
+                    // 2026-12-04 RM [AI-generated] + ded_flags. was item['TYPE']
+                    item['TYPE'] + ded_flags,
                     '<div class="form-check d-flex justify-content-center">'+
                         '<input class="form-check-input dedication-check" type="checkbox" value="'+item['ID']+'" dedication-type="'+item['TYPE']+'" group-data="'+group_data+'">'+
                     '</div>',
