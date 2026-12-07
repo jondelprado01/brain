@@ -333,6 +333,10 @@
 
                                                         foreach ($test as $pd) {
                                                             if ($pd['RTE_ID'] == $route_id && $pd['STEP'] == $step) {
+                                                                // 2026-12-04 RM [AI-generated] skip the live row a dedication already shows (with these same live rates); see RENDER_DATA $ded_live_hash
+                                                                if (isset($ded_live_hash[$route_id.'|'.$step.'|'.$pd['HASH']])) {
+                                                                    continue;
+                                                                }
                                                                 $hardware_set = json_encode($hardware_data);
                                                                 $part_id = $pd['PART'].'|'.$pd['SITE'].'|'.$pd['STEP'].'|'.$pd['HASH'].'|'.$pd['RTE_ID'].'|COMPLETED|0';
                                                                 $part_flag = preg_replace('/[^A-Za-z0-9\-]/', '_', $pd['PART'].'_'.$pd['SITE'].'_'.$pd['STEP'].'_'.$pd['RTE_ID']);
