@@ -76,7 +76,7 @@ echo '<tr '.$row_disabled_paded.'>
         <td class="'.$cls.'">'.round($ded_data['UPH'], 2).'</td>
         <td class="'.$cls.'">
             <input part-flag-data="'.$part_flag.'" class="form-check-input unplannable-flag" atom-group="'.$ded_data['TESTER'].'|'.$ded_data['HANDLER'].'" 
-            type="checkbox" value=\''.json_encode($ded_data).'\' flag-type="" '.$unplannable_check.'>
+            type="checkbox" value=\''.json_encode($ded_data).'\' '.$flag_status.' flag-type="'.$flag_type.'" '.$unplannable_check.'>
         </td>
         <td class="'.$cls.' '.$hide.'">'.$ded_data['HASH'].'</td>
         <td class="'.$cls.' '.$hide.'">'.$hardware_set.'</td>
