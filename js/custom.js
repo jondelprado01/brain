@@ -810,6 +810,33 @@ $(document).ready(function(){
                 });
             });
 
+            // JON - 12/7/2026 rearranged logic, updates "unplannable > plannable" res_prio_cd first before applying a res_prio_cd = 1 (as primary) and then arranging other setups (new list)
+
+            //IF PLANNABLE
+            if (instance_plannable.length > 0) {
+                $.each(instance_plannable, function(index, item){
+                    let si_content = session_instance[tpValue]['DATA']['RTE_SEQ_NUM'][item['RTE_SEQ_NUM']];
+                    let si_new_key = assignNewPrio(item['RES_PRIO_CD'] - 99);
+                    function assignNewPrio(prk){
+                        if ($.inArray(prk, Object.keys(si_content['RES_PRIO_CD']).map(Number)) !== -1) {
+                            return assignNewPrio(prk+1);
+                        }
+                        return prk;
+                    }
+                    if (si_content['RES_PRIO_CD'][item['RES_PRIO_CD']]['TPD_ID'] == item['TPD_ID']) {
+                        si_content['RES_PRIO_CD'][si_new_key] = si_content['RES_PRIO_CD'][item['RES_PRIO_CD']];
+                        si_content['RES_PRIO_CD'][si_new_key]['CURRENT_PRIO_CD'] = si_new_key;
+                        delete si_content['RES_PRIO_CD'][item['RES_PRIO_CD']];
+
+                        if ($.inArray(item['STEP_NM'], instance_steps) === -1) {
+                            instance_steps.push(item['STEP_NM']);
+                        }
+                        
+                        instance_setups.push([item['STEP_NM'], item['TESTER'], item['HANDLER'], "Flag", "Plannable"]);
+                    }
+                });
+            }
+
             //UPDATE SESSION INSTANCE DATA - REORDER SETUP'S PRIO CD
             
             if (primary_tpd_id.length > 0) {
@@ -836,8 +863,8 @@ $(document).ready(function(){
                                 target_instance['NEW_PRIO_CD'] = itm;
                             }
                             target_arr.push(target_instance);
+                            delete si_data[itm];
                         }
-                        delete si_data[itm];
                     });
 
                     $.each(target_arr, function(idx, itm){
@@ -847,24 +874,6 @@ $(document).ready(function(){
                     si_data[1] = item;
 
                     change_details_arr[tpi_route_id].push(change_details);
-                });
-            }
-            
-            //IF PLANNABLE
-            if (instance_plannable.length > 0) {
-                $.each(instance_plannable, function(index, item){
-                    let si_new_key = item['RES_PRIO_CD'] - 99;
-                    let si_content = session_instance[tpValue]['DATA']['RTE_SEQ_NUM'][item['RTE_SEQ_NUM']];
-                    if (si_content['RES_PRIO_CD'][item['RES_PRIO_CD']]['TPD_ID'] == item['TPD_ID']) {
-                        si_content['RES_PRIO_CD'][si_new_key] = si_content['RES_PRIO_CD'][item['RES_PRIO_CD']];
-                        delete si_content['RES_PRIO_CD'][item['RES_PRIO_CD']];
-
-                        if ($.inArray(item['STEP_NM'], instance_steps) === -1) {
-                            instance_steps.push(item['STEP_NM']);
-                        }
-                        
-                        instance_setups.push([item['STEP_NM'], item['TESTER'], item['HANDLER'], "Flag", "Plannable"]);
-                    }
                 });
             }
             
